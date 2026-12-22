@@ -7,10 +7,16 @@ import { fileURLToPath } from "url";
 import methodOverride from 'method-override';
 import ejsMate from "ejs-mate";
 import ExpressError from './utils/ExpressError.js';
-import listingRoutes from "./routes/listing.js";
-import reviews from "./routes/review.js";
+
+import listingRouter from "./routes/listing.js";
+import reviewsRouter from "./routes/review.js";
+import UserRouter from './routes/user.js';
+
 import session, { Cookie }  from 'express-session';
-import flash from 'connect-flash'
+import flash from 'connect-flash';
+import passport from 'passport';
+import LocalStrategy from 'passport-local';
+import User from './models/users.js';
 
 main()
     .then(() => {
@@ -53,14 +59,25 @@ app.get("/", (req,res) => {
 app.use(session(sessionOptions));
 app.use(flash());
 
+app.use(passport.initialize());
+app.use(passport.session());
+passport.use(new LocalStrategy(User.authenticate()));
+
+passport.serializeUser(User.serializeUser());
+passport.deserializeUser(User.deserializeUser());
+
+
 app.use((req,res,next) => {
     res.locals.success = req.flash("success");
     res.locals.error = req.flash("error");
+    res.locals.currUser = req.user;
     next();
-})
+});
 
-app.use("/listings", listingRoutes);
-app.use("/listings/:id/reviews", reviews);
+
+app.use("/listings", listingRouter);
+app.use("/listings/:id/reviews", reviewsRouter);
+app.use("/", UserRouter)
 
 // app.all("*", (req, res, next) => {
 //     next(new ExpressError(404, "Page Not Found"));

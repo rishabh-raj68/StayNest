@@ -3,6 +3,7 @@ import wrapAsync from "../utils/wrapAsync.js";
 import ExpressError from '../utils/ExpressError.js';
 import { listingSchema } from "../schema.js";
 import Listing from '../models/listing.js';
+import isLoggedIn from "../middleware.js";
 
 
 const validateListing = (req,res,next) => {
@@ -29,28 +30,30 @@ router.get("/", wrapAsync(async (req,res) => {
 
 
 //new Route
-router.get("/new", (req,res)=> {
+router.get("/new",isLoggedIn, (req,res)=> {
+    
     res.render("listings/new.ejs");
 })
 
 //show Route
 router.get("/:id", wrapAsync( async(req,res) => {
     let {id} = req.params;
-    const listing = await Listing.findById(id).populate("reviews");
+    const listing = await Listing.findById(id).populate("reviews").populate("owner");
     if(!listing){
         req.flash("error", "Listing you requested for does not exit!");
         res.redirect("/listings");
     }
-    
+    console.log(listing)
     res.render("listings/show.ejs", {listing});
 
 })
 );
 
 //create route-----
-router.post("/",validateListing, wrapAsync( async (req, res, next) => {
+router.post("/",isLoggedIn, validateListing, wrapAsync( async (req, res, next) => {
     
     const newListing = new Listing(req.body.listing);   
+    newListing.owner = req.user._id;
     await newListing.save();
     req.flash("success", "New Listing Created");
     res.redirect("/listings");
@@ -59,7 +62,7 @@ router.post("/",validateListing, wrapAsync( async (req, res, next) => {
 );
 
 //Edit Route-----
-router.get("/:id/edit", wrapAsync( async (req,res) => {
+router.get("/:id/edit",isLoggedIn,  wrapAsync( async (req,res) => {
     let {id} = req.params;
     const listing = await Listing.findById(id);
      if(!listing){
@@ -71,9 +74,16 @@ router.get("/:id/edit", wrapAsync( async (req,res) => {
 );
 
 //update Route
-router.put("/:id",validateListing, wrapAsync( async(req,res) => {
+router.put("/:id",isLoggedIn,validateListing,wrapAsync( async(req,res) => {
     
     let {id} = req.params;
+    let listing = await Listing.findById(id);
+    if(!listing.owner._id.equals(res.locals.currUser._id)) {
+        req.flash("error", "you don't have permission to edit");
+      return  res.redirect(`/listings/${id}`);
+    }
+
+
     await Listing.findByIdAndUpdate(id, {...req.body.listing});
     req.flash("success", "Listing Updated");
     res.redirect(`/listings/${id}`);
@@ -81,7 +91,7 @@ router.put("/:id",validateListing, wrapAsync( async(req,res) => {
 );
 
 //delte Route---
-router.delete("/:id", wrapAsync( async(req,res) => {
+router.delete("/:id",isLoggedIn,  wrapAsync( async(req,res) => {
     let {id} = req.params;
     const deletedListing= await Listing.findByIdAndDelete(id);
     console.log("Deleted Listing:", deletedListing);
