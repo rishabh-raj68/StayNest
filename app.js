@@ -1,3 +1,11 @@
+// if (process.env.NODE_ENV !== "production") {
+//     await import("dotenv/config");
+// }
+
+import "dotenv/config";
+
+import "./cloudConfig.js";
+
 import express from 'express';
 const app= express();
 import mongoose from 'mongoose';

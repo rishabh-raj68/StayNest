@@ -4,7 +4,9 @@
     <div class="col-8 offset-2">
         <br>
     <h1>Create a New Listing</h1>
-    <form method="post" action="/listings" novalidate class="needs-validation" >
+    <form method="post" action="/listings"
+     novalidate class="needs-validation"
+     enctype="multipart/form-data" >
         
 
        <div class="mb-3">
@@ -19,9 +21,11 @@
         <div class="invalid-feedback">Please enter short description</div>
         </div>
 
-        <div class="mb-3">
-        <label for="image" class="form-label">Image URL/Link</label>
-        <input type="text" name="listing[image]" placeholder="Image URL/Link" class="form-control">
+        
+         <div class="mb-3">
+        <label for="image" class="form-label">Upload Listing Image</label>
+        <input type="file" name="listing[image]"  class="form-control">
+        required
         </div>
 
         <div class="row">

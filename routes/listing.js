@@ -3,8 +3,13 @@ import wrapAsync from "../utils/wrapAsync.js";
 
 import Listing from '../models/listing.js';
 import isLoggedIn from "../middleware.js";
-import { isOwner,validateListing } from "../middleware.js";
-import listingController, { createListing, renderNewForm, showListing,renderEditForm,updateListing, destroyListing } from "../controllers/listing.js";
+import { isOwner, validateListing } from "../middleware.js";
+import listingController, { createListing, renderNewForm, showListing,
+     renderEditForm, updateListing, destroyListing } from "../controllers/listing.js";
+
+import multer from "multer";
+import { storage } from "../cloudConfig.js";
+const upload = multer({ storage})
 
 
 const app = express();
@@ -15,22 +20,24 @@ router.get("/", wrapAsync(listingController));
 
 
 //new Route
-router.get("/new",isLoggedIn, renderNewForm)
+router.get("/new", isLoggedIn, renderNewForm)
 
 //show Route
-router.get("/:id", wrapAsync(showListing ));
+router.get("/:id", wrapAsync(showListing));
 
 //create route-----
-router.post("/",isLoggedIn, validateListing, wrapAsync(createListing ));
+ router.post("/", isLoggedIn, upload.single('listing[image]'),validateListing, wrapAsync(createListing));
+
+
 
 //Edit Route-----
-router.get("/:id/edit",isLoggedIn,isOwner,  wrapAsync(renderEditForm));
+router.get("/:id/edit", isLoggedIn, isOwner, wrapAsync(renderEditForm));
 
 //update Route
-router.put("/:id",isLoggedIn,isOwner,validateListing,wrapAsync(updateListing)
+router.put("/:id", isLoggedIn, isOwner,upload.single('listing[image]'), validateListing, wrapAsync(updateListing)
 );
 
 //delte Route---
-router.delete("/:id",isLoggedIn,isOwner,  wrapAsync(destroyListing ));
+router.delete("/:id", isLoggedIn, isOwner, wrapAsync(destroyListing));
 
 export default router;

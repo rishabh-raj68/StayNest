@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 const Schema= mongoose.Schema;
 import Review from "./review.js";
+import { url } from "inspector";
 
 const listingSchema = new Schema({
     title: {
@@ -9,10 +10,10 @@ const listingSchema = new Schema({
     },
     description: String,
     image: {
-       type: String,
-       default: "https://images.unsplash.com/photo-1791827296475-a3742d44727d?q=80&w=1171&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
-       set: (v) => v === "" ? "https://images.unsplash.com/photo-1791827296475-a3742d44727d?q=80&w=1171&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
-        : v,
+        url: String,
+        filename : String,
+
+     
     },
     price: Number,
     location : String,
