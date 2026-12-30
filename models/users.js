@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 import passportLocalMongoose from "passport-local-mongoose";
 
@@ -7,9 +8,15 @@ const userSchema = new Schema({
     email: {
         type: String,
         required: true
-    }
-});
+    },
 
+    wishlist: [
+        {
+            type: Schema.Types.ObjectId,
+            ref: "Listing"
+        }
+    ]
+});
 
 userSchema.plugin(passportLocalMongoose.default);
 

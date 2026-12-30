@@ -1,0 +1,66 @@
+
+<% layout("/layouts/boilerplate") %>
+
+<div class="container mt-4">
+    <h2 class="mb-4">
+        <i class="fa-solid fa-heart text-danger"></i>
+        My Wishlist
+    </h2>
+
+    <% if (wishlist.length === 0) { %>
+        <div class="alert alert-info">
+            Your wishlist is empty. Start saving your favorite listings!
+        </div>
+        <a href="/listings" class="btn btn-dark">
+            Explore Listings
+        </a>
+    <% } else { %>
+
+        <div class="row">
+            <% wishlist.forEach(listing => { %>
+                <% if (listing) { %>
+                    <div class="col-md-4 mb-4">
+                        <div class="card">
+                            <img
+                                src="<%= listing.image.url %>"
+                                class="card-img-top"
+                                alt="Listing image"
+                                style="height: 200px; object-fit: cover;"
+                            >
+
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <%= listing.title %>
+                                </h5>
+
+                                <p>
+                                    ₹ <%= listing.price.toLocaleString("en-IN") %>
+                                    / night
+                                </p>
+
+                                <a
+                                    href="/listings/<%= listing._id %>"
+                                    class="btn btn-dark"
+                                >
+                                    View Listing
+                                </a>
+
+                                <form
+                                    action="/listings/<%= listing._id %>/wishlist?_method=DELETE"
+                                    method="POST"
+                                    class="mt-2"
+                                >
+                                    <button class="btn btn-outline-danger">
+                                        <i class="fa-solid fa-heart-crack"></i>
+                                        Remove
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                <% } %>
+            <% }) %>
+        </div>
+
+    <% } %>
+</div>

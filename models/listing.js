@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 const Schema= mongoose.Schema;
 import Review from "./review.js";
 import { url } from "inspector";
+import Joi from "joi";
 
 const listingSchema = new Schema({
     title: {
@@ -27,6 +28,17 @@ const listingSchema = new Schema({
     owner: {
       type: Schema.Types.ObjectId,
       ref: "User",
+    },
+    geometry: {
+      type: {
+        type: String,
+        enum: ['Point'],
+        required : true
+      },
+      coordinates: {
+        type: [Number],
+        required: true
+      }
     }
 });
 
